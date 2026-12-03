@@ -77,3 +77,43 @@
     l.addEventListener('click', function () { if (typeof fbq === 'function') fbq('track', 'Contact'); });
   });
 })();
+
+/* Transição de páginas + destaque das linhas do mapa */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ov = document.createElement('div');
+  ov.className = 'pt'; ov.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(ov);
+  try {
+    var s = sessionStorage.getItem('pt');
+    if (s && !reduce) {
+      var p = JSON.parse(s); sessionStorage.removeItem('pt');
+      ov.style.setProperty('--x', p.x + 'px'); ov.style.setProperty('--y', p.y + 'px');
+      ov.className = 'pt pt-in';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { ov.className = 'pt pt-in pt-out'; }); });
+      setTimeout(function () { ov.className = 'pt'; }, 1100);
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || reduce || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || a.target === '_blank') return;
+    var h = a.getAttribute('href');
+    if (/^(https?:|mailto:|tel:|#)/.test(h) || h.indexOf('.html') === -1) return;
+    var u = new URL(a.href, location.href);
+    if (u.pathname === location.pathname) return;
+    e.preventDefault();
+    var r = a.getBoundingClientRect();
+    var x = e.clientX || (r.left + r.width / 2), y = e.clientY || (r.top + r.height / 2);
+    try { sessionStorage.setItem('pt', JSON.stringify({ x: x, y: y })); } catch (_) {}
+    ov.style.setProperty('--x', x + 'px'); ov.style.setProperty('--y', y + 'px');
+    ov.className = 'pt pt-go';
+    setTimeout(function () { location.href = a.href; }, 520);
+  });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) ov.className = 'pt'; });
+  document.querySelectorAll('.mnode').forEach(function (n) {
+    var i = n.getAttribute('data-i');
+    function on(v) { document.querySelectorAll('.mline-' + i).forEach(function (l) { l.classList.toggle('hl', v); }); }
+    n.addEventListener('mouseenter', function () { on(true); }); n.addEventListener('mouseleave', function () { on(false); });
+    n.addEventListener('focus', function () { on(true); }); n.addEventListener('blur', function () { on(false); });
+  });
+})();

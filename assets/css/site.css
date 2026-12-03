@@ -366,3 +366,9 @@ body{background:var(--bg);color:var(--text)}
 @media(max-width:640px){.proof-strip{grid-template-columns:1fr 1fr}.case-nums b{font-size:1.5rem}}
 .portfolio{grid-template-columns:repeat(3,1fr)}
 @media(max-width:700px){.portfolio{grid-template-columns:repeat(2,1fr)}}
+
+/* Transição entre páginas (círculo que expande a partir do clique) */
+.pt{position:fixed;inset:0;z-index:9999;pointer-events:none;background:linear-gradient(135deg,var(--neon),var(--pt2,#0e5c42));clip-path:circle(0 at var(--x,50%) var(--y,50%))}
+.pt.pt-go{pointer-events:all;transition:clip-path .55s cubic-bezier(.7,0,.3,1);clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}
+.pt.pt-in{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}
+.pt.pt-in.pt-out{transition:clip-path .75s cubic-bezier(.7,0,.3,1);clip-path:circle(0 at var(--x,50%) var(--y,50%))}
